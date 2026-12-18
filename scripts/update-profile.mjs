@@ -1,5 +1,6 @@
 import { writeFile, mkdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
+import { outlineSvg } from './line-seed.mjs';
 
 const owner = 'mashirovoc';
 const token = process.env.GITHUB_TOKEN;
@@ -114,8 +115,57 @@ ${text(34, 305, 'LANGUAGES', `font-size="12" font-weight="700" letter-spacing="2
 </g></svg>\n`;
 }
 
+function mobileDashboard(theme) {
+  const text = (x, y, label, attributes = '') => `<text x="${x}" y="${y}" ${attributes}>${escape(label)}</text>`;
+  const calendarStart = new Date(start);
+  calendarStart.setUTCDate(calendarStart.getUTCDate() - calendarStart.getUTCDay());
+  const count = Math.round((end - calendarStart) / day) + 1;
+  let cells = '', months = '';
+  for (let index = 0; index < count; index++) {
+    const current = new Date(calendarStart.getTime() + index * day);
+    const week = Math.floor(index / 7), row = index % 7;
+    const band = Math.floor(week / 27), column = week % 27;
+    const x = 45 + column * 13, y = 153 + band * 123 + row * 13;
+    if (row === 0 && (column === 0 || current.getUTCDate() <= 7)) {
+      months += text(x, 143 + band * 123, current.toLocaleString('en', { month: 'short', timeZone: 'UTC' }), `font-size="11" fill="${theme.muted}"`);
+    }
+    if (current < start) continue;
+    const value = commits.get(dateKey(current)) ?? 0;
+    const intensity = value === 0 ? 0 : value < 3 ? 1 : value < 6 ? 2 : value < 12 ? 3 : 4;
+    cells += `<rect class="${value ? 'active' : 'idle'}" style="--delay:${week * 16}ms" x="${x}" y="${y}" width="10" height="10" rx="2" fill="${theme.cell[intensity]}"><title>${dateKey(current)}: ${value} commits</title></rect>`;
+  }
+  const summaries = [[total.toLocaleString('en-US'), 'Commits / year'], [repos.length, 'Public projects'], [stars, 'Stars']];
+  const stats = summaries.map(([value, label], i) => {
+    const x = 17 + i * 130;
+    return `<rect x="${x}" y="48" width="124" height="70" rx="10" fill="${theme.line}" opacity=".35"/>${text(x + 11, 79, value, `font-size="25" font-weight="700" fill="${theme.ink}"`)}${text(x + 11, 102, label, `font-size="13" fill="${theme.muted}"`)}`;
+  }).join('');
+  let bar = '', legend = '', offset = 18;
+  top.forEach(([language, bytes], index) => {
+    const percent = bytes / languageTotal * 100, width = 384 * bytes / languageTotal;
+    const color = languageColors[language] ?? '#b78fae';
+    bar += `<rect x="${offset}" y="444" width="${width}" height="12" fill="${color}"/>`;
+    offset += width;
+    const x = 18 + (index % 2) * 192, y = 482 + Math.floor(index / 2) * 23;
+    legend += `<circle cx="${x + 5}" cy="${y - 5}" r="4" fill="${color}"/>${text(x + 16, y, `${language} ${percent.toFixed(1)}%`, `font-size="14" fill="${theme.ink}"`)}`;
+  });
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="420" height="552" viewBox="0 0 420 552" role="img" aria-label="Public GitHub activity and language breakdown">
+<style>@keyframes appear{from{opacity:.18}to{opacity:1}}.active{animation:appear .65s ease-out var(--delay) both}@media(prefers-reduced-motion:reduce){.active{animation:none}}</style>
+<rect x="1" y="1" width="418" height="550" rx="18" fill="${theme.bg}" stroke="${theme.line}"/>
+${text(18, 29, 'GITHUB ACTIVITY', `font-size="14" font-weight="700" letter-spacing="1" fill="${theme.accent}"`)}
+${text(402, 29, `Updated ${dateKey(end)}`, `font-size="12" text-anchor="end" fill="${theme.muted}"`)}
+${stats}${months}${cells}
+${[0, 123].map(offset => [ ['Mon', 173], ['Wed', 199], ['Fri', 225] ].map(([label, y]) => text(18, y + offset, label, `font-size="10" fill="${theme.muted}"`)).join('')).join('')}
+${text(18, 391, 'Public default-branch commits', `font-size="12" fill="${theme.muted}"`)}
+${text(290, 391, 'Less', `font-size="10" fill="${theme.muted}"`)}${theme.cell.map((color, i) => `<rect x="${320 + i * 11}" y="382" width="8" height="8" rx="2" fill="${color}"/>`).join('')}${text(377, 391, 'More', `font-size="10" fill="${theme.muted}"`)}
+<path d="M18 407H402" stroke="${theme.line}"/>
+${text(18, 431, 'LANGUAGES', `font-size="14" font-weight="700" letter-spacing="1" fill="${theme.accent}"`)}${text(402, 431, 'Public code bytes', `font-size="12" text-anchor="end" fill="${theme.muted}"`)}
+<clipPath id="bar"><rect x="18" y="444" width="384" height="12" rx="6"/></clipPath><g clip-path="url(#bar)">${bar}</g>${legend}
+</svg>\n`;
+}
+
 await mkdir(assets, { recursive: true });
 for (const [mode, theme] of Object.entries(palette)) {
-  await writeFile(`${assets}/activity-${mode}.svg`, dashboard(theme));
+  await writeFile(`${assets}/activity-${mode}.svg`, outlineSvg(dashboard(theme)));
+  await writeFile(`${assets}/activity-${mode}-mobile.svg`, outlineSvg(mobileDashboard(theme)));
 }
 console.log(`Updated activity for ${repos.length} public projects, ${total} commits, ${stars} stars.`);
