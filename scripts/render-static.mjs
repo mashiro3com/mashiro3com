@@ -63,7 +63,7 @@ ${revealStyle}
 <rect x="1" y="1" width="${width - 2}" height="${height - 2}" rx="15" fill="${t.card}" stroke="${t.line}"/>
 <rect x="16" y="18" width="60" height="60" rx="14" fill="${t.soft}"/>
 ${text(46, 57, icon, `class="mark" text-anchor="middle" font-family="Arial,sans-serif" font-size="25" font-weight="700" fill="${t.accent}"`)}
-${text(90, 34, name, `font-size="${mobile ? 20 : 24}" font-weight="700" fill="${t.ink}" data-reveal="type" data-delay="0.06" data-step="0.026"`)}
+${text(90, 34, name, `font-size="${mobile ? 20 : 24}" font-weight="700" fill="${t.ink}" data-reveal="redraw" data-delay="0.06" data-step="0.045"`)}
 ${text(90, 59, description, `font-size="${mobile ? 16 : 19}" fill="${t.muted}" data-reveal="type" data-delay="0.45" data-step="0.018"`)}
 ${text(mobile ? 90 : 850, mobile ? 85 : 54, stack, `font-size="${mobile ? 13 : 16}" font-weight="700" ${mobile ? '' : 'text-anchor="end"'} fill="${t.accent}" data-reveal="type" data-delay="0.8" data-step="0.018"`)}
 <path class="arrow" d="M${width - 35} 22h12v12m0-12-15 15" stroke="${t.accent}" stroke-width="1.5" fill="none"/>
@@ -71,12 +71,24 @@ ${text(mobile ? 90 : 850, mobile ? 85 : 54, stack, `font-size="${mobile ? 13 : 1
 </svg>`;
 }
 
+function featuredHeading(t, mobile) {
+  const width = mobile ? 420 : 900;
+  const height = mobile ? 62 : 70;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="Featured projects">
+${revealStyle}
+<rect x="15" y="15" width="5" height="32" rx="2.5" fill="${t.accent}"/>
+${text(32, mobile ? 38 : 43, 'Featured projects', `font-size="${mobile ? 26 : 32}" font-weight="700" fill="${t.ink}" data-reveal="redraw" data-delay="0.08" data-step="0.055"`)}
+<path class="reveal-rule" pathLength="1" d="M16 ${height - 7}H${width - 16}" stroke="${t.line}" stroke-width="1.5"/>
+</svg>`;
+}
+
 for (const [mode, theme] of Object.entries(themes)) {
   for (const mobile of [false, true]) {
     const suffix = `${mode}${mobile ? '-mobile' : ''}.svg`;
     await writeFile(new URL(`hero-reveal-${suffix}`, assets), outlineSvg(header(theme, mobile)));
+    await writeFile(new URL(`featured-heading-${suffix}`, assets), outlineSvg(featuredHeading(theme, mobile)));
     for (const project of projects) {
-      await writeFile(new URL(`${project[0]}-reveal-${suffix}`, assets), outlineSvg(card(theme, project, mobile)));
+      await writeFile(new URL(`${project[0]}-featured-${suffix}`, assets), outlineSvg(card(theme, project, mobile)));
     }
   }
 }

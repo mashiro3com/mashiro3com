@@ -7,7 +7,9 @@ export const revealStyle = `<style>@media(prefers-reduced-motion:no-preference){
 @keyframes write-glyph{0%{stroke-dashoffset:1;stroke-opacity:1;fill-opacity:0}65%{stroke-dashoffset:0;stroke-opacity:1;fill-opacity:0}100%{stroke-dashoffset:0;stroke-opacity:0;fill-opacity:1}}
 @keyframes reveal-glyph{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
 @keyframes reveal-rule{from{stroke-dashoffset:1;opacity:0}to{stroke-dashoffset:0;opacity:1}}
+@keyframes redraw-glyph{0%{stroke-dashoffset:1;stroke-opacity:1;fill-opacity:0}4%{stroke-dashoffset:0;stroke-opacity:1;fill-opacity:0}8%,96%{stroke-dashoffset:0;stroke-opacity:0;fill-opacity:1}100%{stroke-dashoffset:1;stroke-opacity:0;fill-opacity:0}}
 .write-glyph{stroke:currentColor;stroke-width:15;stroke-linejoin:round;stroke-dasharray:1;animation:write-glyph .72s cubic-bezier(.23,.8,.34,1) var(--glyph-delay) both}
+.redraw-glyph{stroke:currentColor;stroke-width:15;stroke-linejoin:round;stroke-dasharray:1;animation:redraw-glyph 14s ease-out var(--glyph-delay) infinite both}
 .reveal-glyph{animation:reveal-glyph .26s ease-out var(--glyph-delay) both}.reveal-rule{stroke-dasharray:1;animation:reveal-rule .6s ease-out 1.05s both}
 }</style>`;
 
@@ -33,14 +35,14 @@ export function outlineSvg(svg) {
       const start = (delay + index * interval).toFixed(3);
       const transform = `translate(${x.toFixed(2)} ${y}) scale(${scale})`;
       let path = glyph.path ? `<path transform="${transform}" d="${glyph.path}"/>` : '';
-      if (path && effect === 'draw') {
-        path = `<path class="write-glyph" pathLength="1" style="--glyph-delay:${start}s" transform="${transform}" d="${glyph.path}"/>`;
+      if (path && (effect === 'draw' || effect === 'redraw')) {
+        path = `<path class="${effect === 'draw' ? 'write-glyph' : 'redraw-glyph'}" pathLength="1" style="--glyph-delay:${start}s" transform="${transform}" d="${glyph.path}"/>`;
       } else if (path && effect === 'type') {
         path = `<g class="reveal-glyph" style="--glyph-delay:${start}s">${path}</g>`;
       }
       x += glyph.advance * scale + spacing;
       return path;
     }).join('');
-    return `<g fill="${attr.fill || 'currentColor'}"${effect === 'draw' ? ` color="${attr.fill || 'currentColor'}"` : ''}${attr.class ? ` class="${attr.class}"` : ''} aria-label="${encoded}">${paths}</g>`;
+    return `<g fill="${attr.fill || 'currentColor'}"${effect === 'draw' || effect === 'redraw' ? ` color="${attr.fill || 'currentColor'}"` : ''}${attr.class ? ` class="${attr.class}"` : ''} aria-label="${encoded}">${paths}</g>`;
   });
 }
