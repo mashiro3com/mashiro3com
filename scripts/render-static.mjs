@@ -74,9 +74,9 @@ ${text(mobile ? 90 : 850, mobile ? 85 : 54, stack, `font-size="${mobile ? 13 : 1
 for (const [mode, theme] of Object.entries(themes)) {
   for (const mobile of [false, true]) {
     const suffix = `${mode}${mobile ? '-mobile' : ''}.svg`;
-    await writeFile(new URL(`hero-${suffix}`, assets), outlineSvg(header(theme, mobile)));
+    await writeFile(new URL(`hero-reveal-${suffix}`, assets), outlineSvg(header(theme, mobile)));
     for (const project of projects) {
-      await writeFile(new URL(`${project[0]}-${suffix}`, assets), outlineSvg(card(theme, project, mobile)));
+      await writeFile(new URL(`${project[0]}-reveal-${suffix}`, assets), outlineSvg(card(theme, project, mobile)));
     }
   }
 }

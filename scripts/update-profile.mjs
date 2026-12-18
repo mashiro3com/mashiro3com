@@ -166,7 +166,7 @@ ${text(18, 431, 'LANGUAGES', `font-size="14" font-weight="700" letter-spacing="1
 
 await mkdir(assets, { recursive: true });
 for (const [mode, theme] of Object.entries(palette)) {
-  await writeFile(`${assets}/activity-${mode}.svg`, outlineSvg(dashboard(theme)));
-  await writeFile(`${assets}/activity-${mode}-mobile.svg`, outlineSvg(mobileDashboard(theme)));
+  await writeFile(`${assets}/activity-reveal-${mode}.svg`, outlineSvg(dashboard(theme)));
+  await writeFile(`${assets}/activity-reveal-${mode}-mobile.svg`, outlineSvg(mobileDashboard(theme)));
 }
 console.log(`Updated activity for ${repos.length} public projects, ${total} commits, ${stars} stars.`);
