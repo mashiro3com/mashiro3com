@@ -4,6 +4,8 @@
 
 ましろ㌠です。かわいいソフトウェア、音楽・音声ツール、ゲーム、Web サービスを作っています。
 
+<a href="https://github.com/mashirovoc?tab=overview"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/activity-dark.svg"><img src="assets/activity-light.svg" width="100%" alt="GitHub activity — public commits in the past year, public projects, stars, and programming language breakdown. Updated daily."></picture></a>
+
 ## Featured projects
 
 <a href="https://github.com/mashirovoc/kawaiiplayer2"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/kawaiiplayer2-dark.svg"><img src="assets/kawaiiplayer2-light.svg" width="49%" alt="kawaiiplayer2"></picture></a> <a href="https://github.com/mashirovoc/kawaiieditor"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/kawaiieditor-dark.svg"><img src="assets/kawaiieditor-light.svg" width="49%" alt="kawaiicodeeditor"></picture></a>
