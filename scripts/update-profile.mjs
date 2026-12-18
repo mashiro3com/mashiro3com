@@ -1,6 +1,6 @@
 import { writeFile, mkdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
-import { outlineSvg } from './line-seed.mjs';
+import { outlineSvg, revealStyle } from './line-seed.mjs';
 
 const owner = 'mashirovoc';
 const token = process.env.GITHUB_TOKEN;
@@ -66,7 +66,7 @@ const palette = {
   dark: { bg: '#211b29', ink: '#f6e9f2', muted: '#c5afbe', accent: '#ffa2b7', line: '#4d394c', cell: ['#342a3e', '#6e3d59', '#a64f72', '#d97498', '#ffa2b7'] },
 };
 const languageColors = { Rust: '#dea584', TypeScript: '#3178c6', JavaScript: '#e5cd50', CSS: '#9476c8', Java: '#d98243', Python: '#4c86bc', HTML: '#e37958', Astro: '#b875df', Other: '#a39aa8' };
-const motionStyle = `<style>@keyframes activity-wave{0%,100%{opacity:1}35%{opacity:.48}64%{opacity:1}}@keyframes scan{0%{transform:translateX(0);opacity:0}15%{opacity:.7}75%{opacity:.7}100%{transform:translateX(var(--travel));opacity:0}}.active{animation:activity-wave 4.4s ease-in-out var(--delay) infinite}.scan{animation:scan 4.4s ease-in-out infinite}@media(prefers-reduced-motion:reduce){.active,.scan{animation:none}.scan{opacity:0}}</style>`;
+const motionStyle = `${revealStyle}<style>@keyframes activity-wave{0%,100%{opacity:1}35%{opacity:.48}64%{opacity:1}}@keyframes scan{0%{transform:translateX(0);opacity:0}15%{opacity:.7}75%{opacity:.7}100%{transform:translateX(var(--travel));opacity:0}}.active{animation:activity-wave 4.4s ease-in-out var(--delay) infinite}.scan{animation:scan 4.4s ease-in-out infinite}@media(prefers-reduced-motion:reduce){.active,.scan{animation:none}.scan{opacity:0}}</style>`;
 
 function dashboard(theme) {
   const text = (x, y, label, extra = '') => `<text x="${x}" y="${y}" ${extra}>${escape(label)}</text>`;
@@ -89,7 +89,7 @@ function dashboard(theme) {
   const summaries = [[total.toLocaleString('en-US'), 'Commits / past year'], [repos.length, 'Public projects'], [stars, 'Stars']];
   const statMarkup = summaries.map(([value, label], i) => {
     const x = 34 + i * 285;
-    return `<rect x="${x}" y="49" width="262" height="67" rx="12" fill="${theme.line}" opacity=".35"/>${text(x + 15, 79, value, `font-size="25" font-weight="700" fill="${theme.ink}"`)}${text(x + 15, 101, label, `font-size="12" fill="${theme.muted}"`)}`;
+    return `<rect x="${x}" y="49" width="262" height="67" rx="12" fill="${theme.line}" opacity=".35"/>${text(x + 15, 79, value, `font-size="25" font-weight="700" fill="${theme.ink}" data-reveal="type" data-delay="${.3 + i * .14}" data-step="0.09"`)}${text(x + 15, 101, label, `font-size="12" fill="${theme.muted}"`)}`;
   }).join('');
   let bar = '', legend = '', offset = 34;
   top.forEach(([language, bytes], index) => {
@@ -105,7 +105,7 @@ function dashboard(theme) {
 ${motionStyle}
 <rect x="1" y="1" width="898" height="412" rx="22" fill="${theme.bg}" stroke="${theme.line}"/>
 <g font-family="Arial,Helvetica,sans-serif">
-${text(34, 32, 'GITHUB ACTIVITY', `font-size="13" font-weight="700" letter-spacing="3" fill="${theme.accent}"`)}
+${text(34, 32, 'GITHUB ACTIVITY', `font-size="13" font-weight="700" letter-spacing="3" fill="${theme.accent}" data-reveal="type" data-delay="0.08"`)}
 ${text(866, 32, `Updated ${dateKey(end)} UTC`, `font-size="11" fill="${theme.muted}" text-anchor="end"`)}
 ${statMarkup}${months}${cells}
 ${text(34, 174, 'Mon', `font-size="9" fill="${theme.muted}"`)}${text(34, 204, 'Wed', `font-size="9" fill="${theme.muted}"`)}${text(34, 234, 'Fri', `font-size="9" fill="${theme.muted}"`)}
@@ -138,7 +138,7 @@ function mobileDashboard(theme) {
   const summaries = [[total.toLocaleString('en-US'), 'Commits / year'], [repos.length, 'Public projects'], [stars, 'Stars']];
   const stats = summaries.map(([value, label], i) => {
     const x = 17 + i * 130;
-    return `<rect x="${x}" y="48" width="124" height="70" rx="10" fill="${theme.line}" opacity=".35"/>${text(x + 11, 79, value, `font-size="25" font-weight="700" fill="${theme.ink}"`)}${text(x + 11, 102, label, `font-size="13" fill="${theme.muted}"`)}`;
+    return `<rect x="${x}" y="48" width="124" height="70" rx="10" fill="${theme.line}" opacity=".35"/>${text(x + 11, 79, value, `font-size="25" font-weight="700" fill="${theme.ink}" data-reveal="type" data-delay="${.3 + i * .14}" data-step="0.09"`)}${text(x + 11, 102, label, `font-size="13" fill="${theme.muted}"`)}`;
   }).join('');
   let bar = '', legend = '', offset = 18;
   top.forEach(([language, bytes], index) => {
@@ -152,7 +152,7 @@ function mobileDashboard(theme) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="420" height="552" viewBox="0 0 420 552" role="img" aria-label="Public GitHub activity and language breakdown">
 ${motionStyle}
 <rect x="1" y="1" width="418" height="550" rx="18" fill="${theme.bg}" stroke="${theme.line}"/>
-${text(18, 29, 'GITHUB ACTIVITY', `font-size="14" font-weight="700" letter-spacing="1" fill="${theme.accent}"`)}
+${text(18, 29, 'GITHUB ACTIVITY', `font-size="14" font-weight="700" letter-spacing="1" fill="${theme.accent}" data-reveal="type" data-delay="0.08"`)}
 ${text(402, 29, `Updated ${dateKey(end)}`, `font-size="12" text-anchor="end" fill="${theme.muted}"`)}
 ${stats}${months}${cells}
 ${[0, 123].map(offset => [ ['Mon', 173], ['Wed', 199], ['Fri', 225] ].map(([label, y]) => text(18, y + offset, label, `font-size="10" fill="${theme.muted}"`)).join('')).join('')}
