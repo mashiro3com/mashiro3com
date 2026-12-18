@@ -3,7 +3,9 @@
 @keyframes write-glyph{0%{stroke-dashoffset:1;stroke-opacity:1;fill-opacity:0}65%{stroke-dashoffset:0;stroke-opacity:1;fill-opacity:0}100%{stroke-dashoffset:0;stroke-opacity:0;fill-opacity:1}}
 @keyframes reveal-glyph{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
 @keyframes reveal-rule{from{stroke-dashoffset:1;opacity:0}to{stroke-dashoffset:0;opacity:1}}
+@keyframes redraw-glyph{0%{stroke-dashoffset:1;stroke-opacity:1;fill-opacity:0}4%{stroke-dashoffset:0;stroke-opacity:1;fill-opacity:0}8%,96%{stroke-dashoffset:0;stroke-opacity:0;fill-opacity:1}100%{stroke-dashoffset:1;stroke-opacity:0;fill-opacity:0}}
 .write-glyph{stroke:currentColor;stroke-width:15;stroke-linejoin:round;stroke-dasharray:1;animation:write-glyph .72s cubic-bezier(.23,.8,.34,1) var(--glyph-delay) both}
+.redraw-glyph{stroke:currentColor;stroke-width:15;stroke-linejoin:round;stroke-dasharray:1;animation:redraw-glyph 14s ease-out var(--glyph-delay) infinite both}
 .reveal-glyph{animation:reveal-glyph .26s ease-out var(--glyph-delay) both}.reveal-rule{stroke-dasharray:1;animation:reveal-rule .6s ease-out 1.05s both}
 }</style><style>@keyframes activity-wave{0%,100%{opacity:1}35%{opacity:.48}64%{opacity:1}}@keyframes scan{0%{transform:translateX(0);opacity:0}15%{opacity:.7}75%{opacity:.7}100%{transform:translateX(var(--travel));opacity:0}}.active{animation:activity-wave 4.4s ease-in-out var(--delay) infinite}.scan{animation:scan 4.4s ease-in-out infinite}@media(prefers-reduced-motion:reduce){.active,.scan{animation:none}.scan{opacity:0}}</style>
 <rect x="1" y="1" width="898" height="412" rx="22" fill="#fff8f7" stroke="#ecd4dc"/>
