@@ -66,6 +66,7 @@ const palette = {
   dark: { bg: '#211b29', ink: '#f6e9f2', muted: '#c5afbe', accent: '#ffa2b7', line: '#4d394c', cell: ['#342a3e', '#6e3d59', '#a64f72', '#d97498', '#ffa2b7'] },
 };
 const languageColors = { Rust: '#dea584', TypeScript: '#3178c6', JavaScript: '#e5cd50', CSS: '#9476c8', Java: '#d98243', Python: '#4c86bc', HTML: '#e37958', Astro: '#b875df', Other: '#a39aa8' };
+const motionStyle = `<style>@keyframes activity-wave{0%,100%{opacity:1}35%{opacity:.48}64%{opacity:1}}@keyframes scan{0%{transform:translateX(0);opacity:0}15%{opacity:.7}75%{opacity:.7}100%{transform:translateX(var(--travel));opacity:0}}.active{animation:activity-wave 4.4s ease-in-out var(--delay) infinite}.scan{animation:scan 4.4s ease-in-out infinite}@media(prefers-reduced-motion:reduce){.active,.scan{animation:none}.scan{opacity:0}}</style>`;
 
 function dashboard(theme) {
   const text = (x, y, label, extra = '') => `<text x="${x}" y="${y}" ${extra}>${escape(label)}</text>`;
@@ -101,7 +102,7 @@ function dashboard(theme) {
     legend += `<circle cx="${x + 5}" cy="${y - 4}" r="4" fill="${color}"/>${text(x + 16, y, `${language}  ${percent.toFixed(1)}%`, `font-size="12" fill="${theme.ink}"`)}`;
   });
   return `<svg xmlns="http://www.w3.org/2000/svg" width="900" height="414" viewBox="0 0 900 414" role="img" aria-label="Public GitHub activity and language breakdown">
-<style>@keyframes appear{from{opacity:.18}to{opacity:1}}.active{animation:appear .65s ease-out var(--delay) both}@media(prefers-reduced-motion:reduce){.active{animation:none}}</style>
+${motionStyle}
 <rect x="1" y="1" width="898" height="412" rx="22" fill="${theme.bg}" stroke="${theme.line}"/>
 <g font-family="Arial,Helvetica,sans-serif">
 ${text(34, 32, 'GITHUB ACTIVITY', `font-size="13" font-weight="700" letter-spacing="3" fill="${theme.accent}"`)}
@@ -111,7 +112,7 @@ ${text(34, 174, 'Mon', `font-size="9" fill="${theme.muted}"`)}${text(34, 204, 'W
 ${text(34, 274, 'Public default-branch commits by mashirovoc', `font-size="11" fill="${theme.muted}"`)}
 ${text(759, 274, 'Less', `font-size="10" fill="${theme.muted}"`)}${theme.cell.map((color, i) => `<rect x="${790 + i * 12}" y="265" width="9" height="9" rx="2" fill="${color}"/>`).join('')}${text(852, 274, 'More', `font-size="10" fill="${theme.muted}"`)}
 ${text(34, 305, 'LANGUAGES', `font-size="12" font-weight="700" letter-spacing="2" fill="${theme.accent}"`)}${text(866, 305, 'Share of public repository code bytes', `font-size="11" text-anchor="end" fill="${theme.muted}"`)}
-<clipPath id="bar"><rect x="34" y="317" width="832" height="11" rx="5"/></clipPath><g clip-path="url(#bar)">${bar}</g>${legend}
+<defs><linearGradient id="shine"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".65"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><clipPath id="bar"><rect x="34" y="317" width="832" height="11" rx="5"/></clipPath><g clip-path="url(#bar)">${bar}<rect class="scan" style="--travel:972px" x="-100" y="317" width="120" height="11" fill="url(#shine)"/></g>${legend}
 </g></svg>\n`;
 }
 
@@ -149,7 +150,7 @@ function mobileDashboard(theme) {
     legend += `<circle cx="${x + 5}" cy="${y - 5}" r="4" fill="${color}"/>${text(x + 16, y, `${language} ${percent.toFixed(1)}%`, `font-size="14" fill="${theme.ink}"`)}`;
   });
   return `<svg xmlns="http://www.w3.org/2000/svg" width="420" height="552" viewBox="0 0 420 552" role="img" aria-label="Public GitHub activity and language breakdown">
-<style>@keyframes appear{from{opacity:.18}to{opacity:1}}.active{animation:appear .65s ease-out var(--delay) both}@media(prefers-reduced-motion:reduce){.active{animation:none}}</style>
+${motionStyle}
 <rect x="1" y="1" width="418" height="550" rx="18" fill="${theme.bg}" stroke="${theme.line}"/>
 ${text(18, 29, 'GITHUB ACTIVITY', `font-size="14" font-weight="700" letter-spacing="1" fill="${theme.accent}"`)}
 ${text(402, 29, `Updated ${dateKey(end)}`, `font-size="12" text-anchor="end" fill="${theme.muted}"`)}
@@ -159,7 +160,7 @@ ${text(18, 391, 'Public default-branch commits', `font-size="12" fill="${theme.m
 ${text(290, 391, 'Less', `font-size="10" fill="${theme.muted}"`)}${theme.cell.map((color, i) => `<rect x="${320 + i * 11}" y="382" width="8" height="8" rx="2" fill="${color}"/>`).join('')}${text(377, 391, 'More', `font-size="10" fill="${theme.muted}"`)}
 <path d="M18 407H402" stroke="${theme.line}"/>
 ${text(18, 431, 'LANGUAGES', `font-size="14" font-weight="700" letter-spacing="1" fill="${theme.accent}"`)}${text(402, 431, 'Public code bytes', `font-size="12" text-anchor="end" fill="${theme.muted}"`)}
-<clipPath id="bar"><rect x="18" y="444" width="384" height="12" rx="6"/></clipPath><g clip-path="url(#bar)">${bar}</g>${legend}
+<defs><linearGradient id="shine"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".65"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><clipPath id="bar"><rect x="18" y="444" width="384" height="12" rx="6"/></clipPath><g clip-path="url(#bar)">${bar}<rect class="scan" style="--travel:474px" x="-72" y="444" width="80" height="12" fill="url(#shine)"/></g>${legend}
 </svg>\n`;
 }
 
