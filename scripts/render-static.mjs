@@ -11,6 +11,7 @@ const projects = [
   ['kawaiieditor', 'kawaiicodeeditor', 'Lightweight code editor', 'Rust / GPUI', '&lt;/&gt;'],
   ['soundstudio', 'Kawaii Sound Studio', 'Browser audio studio', 'JavaScript / Web Audio', '≋'],
   ['m3imdl', 'm3imdl', 'Video &amp; audio downloader', 'Rust / GPUI', '↓'],
+  ['m3amrs', 'm3AMRS', 'AI music restoration studio', 'Rust / GPUI', '♫'],
   ['kawaiicyber', 'Kawaii Cyber', 'Rhythm game &amp; chart editor', 'Rust / macroquad', '✦'],
   ['kawaii3dassistant', 'Kawaii 3D Assistant', 'Local AI &amp; VRM character', 'Rust / Bevy', '◎'],
   ['quantum-site', 'Quantum Lab', 'Interactive quantum guide', 'React / TypeScript', '⊙'],

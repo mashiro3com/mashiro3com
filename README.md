@@ -16,6 +16,8 @@
 
 <a href="https://github.com/mashirovoc/m3imdl"><picture><source media="(min-width: 768px) and (prefers-color-scheme: dark)" srcset="assets/m3imdl-featured-dark.svg"><source media="(min-width: 768px)" srcset="assets/m3imdl-featured-light.svg"><source media="(prefers-color-scheme: dark)" srcset="assets/m3imdl-featured-dark-mobile.svg"><img src="assets/m3imdl-featured-light-mobile.svg" width="100%" alt="m3imdl"></picture></a>
 
+<a href="https://m3amrs.mashiro3.com/"><picture><source media="(min-width: 768px) and (prefers-color-scheme: dark)" srcset="assets/m3amrs-featured-dark.svg"><source media="(min-width: 768px)" srcset="assets/m3amrs-featured-light.svg"><source media="(prefers-color-scheme: dark)" srcset="assets/m3amrs-featured-dark-mobile.svg"><img src="assets/m3amrs-featured-light-mobile.svg" width="100%" alt="m3AMRS"></picture></a>
+
 <a href="https://github.com/mashirovoc/kawaiicyber"><picture><source media="(min-width: 768px) and (prefers-color-scheme: dark)" srcset="assets/kawaiicyber-featured-dark.svg"><source media="(min-width: 768px)" srcset="assets/kawaiicyber-featured-light.svg"><source media="(prefers-color-scheme: dark)" srcset="assets/kawaiicyber-featured-dark-mobile.svg"><img src="assets/kawaiicyber-featured-light-mobile.svg" width="100%" alt="Kawaii Cyber"></picture></a>
 
 <a href="https://github.com/mashirovoc/kawaii3dassistant"><picture><source media="(min-width: 768px) and (prefers-color-scheme: dark)" srcset="assets/kawaii3dassistant-featured-dark.svg"><source media="(min-width: 768px)" srcset="assets/kawaii3dassistant-featured-light.svg"><source media="(prefers-color-scheme: dark)" srcset="assets/kawaii3dassistant-featured-dark-mobile.svg"><img src="assets/kawaii3dassistant-featured-light-mobile.svg" width="100%" alt="Kawaii 3D Assistant"></picture></a>
@@ -24,7 +26,7 @@
 
 **Websites**
 
-[kawaiiplayer2](https://kawaiiplayer2.mashiro3.com/) · [kawaiicodeeditor](https://kawaiicodeeditor.mashiro3.com/) · [Kawaii Sound Studio](https://kawaiisoundstudio.mashiro3.com/) · [m3imdl](https://m3imdl.mashiro3.com/) · [量子コンピュータ入門](https://quantum.mashiro3.com/)
+[kawaiiplayer2](https://kawaiiplayer2.mashiro3.com/) · [kawaiicodeeditor](https://kawaiicodeeditor.mashiro3.com/) · [Kawaii Sound Studio](https://kawaiisoundstudio.mashiro3.com/) · [m3imdl](https://m3imdl.mashiro3.com/) · [m3AMRS](https://m3amrs.mashiro3.com/) · [量子コンピュータ入門](https://quantum.mashiro3.com/)
 
 ## More projects
 
