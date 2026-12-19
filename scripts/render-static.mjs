@@ -59,7 +59,7 @@ function card(t, project, narrow) {
   const [, name, description, stack, icon] = project;
   const index = projects.indexOf(project);
   const width = 360;
-  const gap = narrow ? 60 : 43;
+  const gap = narrow ? 20 : 15;
   const height = [244, 184, 210, 172, 246, 208, 180, 260][index] + 42;
   const phase = -index * .31;
   const decoration = Array.from({ length: 12 }, (_, i) => {
@@ -88,16 +88,16 @@ ${text(24, height - 28, stack, `font-size="15" font-weight="700" fill="${t.accen
 function compactCard(t, project) {
   const [, name, description, stack, icon] = project;
   const phase = -projects.indexOf(project) * .31;
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="360" height="106" viewBox="0 0 360 106" role="img" aria-label="${name} — ${description}">
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="360" height="98" viewBox="0 0 360 98" role="img" aria-label="${name} — ${description}">
 ${revealStyle}
 <style>@keyframes float{50%{transform:translateY(-4px)}}@keyframes border-run{to{stroke-dashoffset:-1}}.mark{animation:float 1.6s ease-in-out ${phase}s infinite}.bottom-track{animation:border-run 2.2s linear ${phase}s infinite}@media(prefers-reduced-motion:reduce){.mark,.bottom-track{animation:none}.bottom-track{opacity:0}}</style>
-<rect x="1" y="1" width="358" height="92" rx="15" fill="${t.bg}" stroke="${t.line}"/>
-<rect x="289" y="22" width="50" height="50" rx="14" fill="${t.soft}"/>
-${text(314, 55, icon, `class="mark" text-anchor="middle" font-family="Arial,sans-serif" font-size="25" font-weight="700" fill="${t.accent}"`)}
-${text(18, 30, name, `font-size="21" font-weight="700" fill="${t.ink}" data-reveal="redraw" data-delay="0.06" data-step="0.035"`)}
-${text(18, 52, description, `font-size="15" fill="${t.muted}" data-reveal="type" data-delay="0.2" data-step="0.014"`)}
-${text(18, 73, stack, `font-size="13" font-weight="700" fill="${t.accent}"`)}
-<path class="bottom-track" d="M18 93H342" pathLength="1" stroke="${t.accent}" stroke-width="1.8" stroke-dasharray=".15 .85" stroke-linecap="round" fill="none" opacity=".85"/>
+<rect x="1" y="1" width="358" height="84" rx="15" fill="${t.bg}" stroke="${t.line}"/>
+<rect x="289" y="18" width="50" height="50" rx="14" fill="${t.soft}"/>
+${text(314, 51, icon, `class="mark" text-anchor="middle" font-family="Arial,sans-serif" font-size="25" font-weight="700" fill="${t.accent}"`)}
+${text(18, 28, name, `font-size="18" font-weight="700" fill="${t.ink}" data-reveal="redraw" data-delay="0.06" data-step="0.035"`)}
+${text(18, 47, description, `font-size="13" fill="${t.muted}" data-reveal="type" data-delay="0.2" data-step="0.014"`)}
+${text(18, 65, stack, `font-size="11" font-weight="700" fill="${t.accent}"`)}
+<path class="bottom-track" d="M18 85H342" pathLength="1" stroke="${t.accent}" stroke-width="1.8" stroke-dasharray=".15 .85" stroke-linecap="round" fill="none" opacity=".85"/>
 </svg>`;
 }
 
@@ -109,11 +109,11 @@ function featuredProjects() {
     { start: 900, end: 1011, offset: 385 },
     { start: 1012, end: 1294, offset: 449 },
   ]) {
-    for (let viewport = start; viewport <= end; viewport += 8) {
+    for (let viewport = start; viewport <= end; viewport += 4) {
       breakpoints.push({ viewport, width: Math.floor((viewport - offset - 42) / 2) });
     }
   }
-  breakpoints.push({ viewport: 1295, width: 402 });
+  breakpoints.push({ viewport: 1295, width: 403 });
   breakpoints.reverse();
 
   const order = [0, 1, 2, 3, 5, 4, 7, 6];
@@ -122,12 +122,12 @@ function featuredProjects() {
     const [slug, name] = projects[index];
     const href = slug === 'm3amrs' ? 'https://m3amrs.mashiro3.com/' : `https://github.com/mashirovoc/${slug}`;
     const sources = breakpoints.map(({ viewport, width }) => {
-      const suffix = width < 300 ? 'tile-narrow' : 'tile';
-      const density = (360 / width).toFixed(6);
+      const suffix = width < 300 ? 'tile-tight-narrow' : 'tile-tight';
+      const density = (Math.ceil(360 / width * 1e6) / 1e6).toFixed(6);
       const media = `(min-width: ${viewport}px)`;
       return `<source media="${media} and (prefers-color-scheme: dark)" srcset="assets/${slug}-featured-dark-${suffix}.svg ${density}x"><source media="${media}" srcset="assets/${slug}-featured-light-${suffix}.svg ${density}x">`;
     }).join('');
-    return `<a href="${href}"><picture>${sources}<source media="(prefers-color-scheme: dark)" srcset="assets/${slug}-featured-dark-row.svg 0.5x"><source srcset="assets/${slug}-featured-light-row.svg 0.5x"><img align="${right.has(index) ? 'right' : 'left'}" src="assets/${slug}-featured-light-row.svg" alt="${name}"></picture></a>`;
+    return `<a href="${href}"><picture>${sources}<source media="(prefers-color-scheme: dark)" srcset="assets/${slug}-featured-dark-row-compact.svg 0.5x"><source srcset="assets/${slug}-featured-light-row-compact.svg 0.5x"><img align="${right.has(index) ? 'right' : 'left'}" src="assets/${slug}-featured-light-row-compact.svg" alt="${name}"></picture></a>`;
   });
   return `<!-- featured-projects -->\n<div>\n${cards.join('\n')}\n<br clear="all">\n</div>\n<!-- /featured-projects -->`;
 }
@@ -150,9 +150,9 @@ for (const [mode, theme] of Object.entries(themes)) {
     await writeFile(new URL(`featured-heading-${suffix}`, assets), outlineSvg(featuredHeading(theme, mobile)));
   }
   for (const project of projects) {
-    await writeFile(new URL(`${project[0]}-featured-${mode}-tile.svg`, assets), outlineSvg(card(theme, project, false)));
-    await writeFile(new URL(`${project[0]}-featured-${mode}-tile-narrow.svg`, assets), outlineSvg(card(theme, project, true)));
-    await writeFile(new URL(`${project[0]}-featured-${mode}-row.svg`, assets), outlineSvg(compactCard(theme, project)));
+    await writeFile(new URL(`${project[0]}-featured-${mode}-tile-tight.svg`, assets), outlineSvg(card(theme, project, false)));
+    await writeFile(new URL(`${project[0]}-featured-${mode}-tile-tight-narrow.svg`, assets), outlineSvg(card(theme, project, true)));
+    await writeFile(new URL(`${project[0]}-featured-${mode}-row-compact.svg`, assets), outlineSvg(compactCard(theme, project)));
   }
 }
 
