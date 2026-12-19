@@ -59,34 +59,32 @@ function card(t, project, mobile) {
   const [, name, description, stack, icon] = project;
   const index = projects.indexOf(project);
   const width = mobile ? 420 : 440;
-  const height = mobile ? 170 : [244, 184, 210, 172, 246, 208, 180, 260][index];
+  const height = mobile ? 212 : [244, 184, 210, 172, 246, 208, 180, 260][index] + 42;
   const phase = -index * .31;
   const decoration = Array.from({ length: 12 }, (_, i) => {
     const barHeight = 8 + (i * 17 + index * 11) % 48;
-    return `<rect class="signal" style="--phase:${phase - i * .08}s" x="${width - 103 + i * 6}" y="${(height - 62) / 2 - barHeight / 2}" width="3" height="${barHeight}" rx="1.5" fill="${t.accent}"/>`;
+    return `<rect class="signal" style="--phase:${phase - i * .08}s" x="${width - 103 + i * 6}" y="${(height - 104) / 2 - barHeight / 2}" width="3" height="${barHeight}" rx="1.5" fill="${t.accent}"/>`;
   }).join('');
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${name} — ${description}">
 ${revealStyle}
-<style>@keyframes float{0%,100%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(-7px) rotate(5deg)}}@keyframes run{to{stroke-dashoffset:-1}}@keyframes signal{0%,100%{transform:scaleY(.35);opacity:.35}50%{transform:scaleY(1.25);opacity:.9}}@keyframes orbit{to{transform:rotate(360deg)}}@keyframes nudge{50%{transform:translate(3px,-3px)}}.mark{transform-box:fill-box;transform-origin:center;animation:float 1.6s ease-in-out ${phase}s infinite}.track{animation:run 2.2s linear ${phase}s infinite}.signal{transform-box:fill-box;transform-origin:center;animation:signal 1.15s ease-in-out var(--phase) infinite}.orbit{animation:orbit 4s linear ${phase}s infinite}.arrow{animation:nudge 1.4s ease-in-out ${phase}s infinite}@media(prefers-reduced-motion:reduce){.mark,.track,.signal,.orbit,.arrow{animation:none}}</style>
-<rect x="1" y="1" width="${width - 2}" height="${height - 2}" rx="19" fill="${t.card}" stroke="${t.line}"/>
-<rect x="16" y="16" width="${width - 32}" height="${height - 94}" rx="13" fill="${t.soft}" opacity=".55"/>
-<g transform="translate(${width / 2 - 32} ${(height - 62) / 2})">
+<style>@keyframes float{0%,100%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(-7px) rotate(5deg)}}@keyframes signal{0%,100%{transform:scaleY(.35);opacity:.35}50%{transform:scaleY(1.25);opacity:.9}}@keyframes orbit{to{transform:rotate(360deg)}}.mark{transform-box:fill-box;transform-origin:center;animation:float 1.6s ease-in-out ${phase}s infinite}.signal{transform-box:fill-box;transform-origin:center;animation:signal 1.15s ease-in-out var(--phase) infinite}.orbit{animation:orbit 4s linear ${phase}s infinite}@media(prefers-reduced-motion:reduce){.mark,.signal,.orbit{animation:none}}</style>
+<rect x="1" y="1" width="${width - 2}" height="${height - 2}" rx="19" fill="${t.bg}"/>
+<rect x="20" y="16" width="${width - 40}" height="${height - 136}" rx="13" fill="${t.soft}" opacity=".55"/>
+<g transform="translate(${width / 2 - 32} ${(height - 104) / 2})">
 <circle r="32" fill="${t.card}"/>
 <g class="orbit"><circle r="39" fill="none" stroke="${t.accent}" stroke-dasharray="3 7" opacity=".65"/><circle cx="39" r="4" fill="${t.accent}"/></g>
 ${text(0, 10, icon, `class="mark" text-anchor="middle" font-family="Arial,sans-serif" font-size="29" font-weight="700" fill="${t.accent}"`)}
 </g>
 ${decoration}
-${text(19, height - 57, name, `font-size="25" font-weight="700" fill="${t.ink}" data-reveal="redraw" data-delay="0.06" data-step="0.035"`)}
-${text(19, height - 36, description, `font-size="18" fill="${t.muted}" data-reveal="type" data-delay="0.2" data-step="0.014"`)}
-${text(19, height - 15, stack, `font-size="15" font-weight="700" fill="${t.accent}"`)}
-<path class="arrow" d="M${width - 40} 28h12v12m0-12-15 15" stroke="${t.accent}" stroke-width="2" fill="none"/>
-<rect class="track" x="2" y="2" width="${width - 4}" height="${height - 4}" rx="18" pathLength="1" stroke="${t.accent}" stroke-width="2" stroke-dasharray=".12 .88" stroke-linecap="round" fill="none" opacity=".65"/>
+${text(24, height - 89, name, `font-size="25" font-weight="700" fill="${t.ink}" data-reveal="redraw" data-delay="0.06" data-step="0.035"`)}
+${text(24, height - 57, description, `font-size="18" fill="${t.muted}" data-reveal="type" data-delay="0.2" data-step="0.014"`)}
+${text(24, height - 28, stack, `font-size="15" font-weight="700" fill="${t.accent}"`)}
 </svg>`;
 }
 
 function projectGrid(theme, mobile) {
   const width = mobile ? 420 : 900;
-  const gap = 12;
+  const gap = 18;
   const columns = mobile ? [projects] : [
     [projects[0], projects[3], projects[4], projects[6]],
     [projects[1], projects[2], projects[5], projects[7]],
@@ -99,7 +97,7 @@ function projectGrid(theme, mobile) {
       const cardHeight = Number(svg.match(/height="(\d+)"/)[1]);
       const scope = `card-${projects.indexOf(project)}`;
       const nested = svg.replace('<svg ', `<svg class="${scope}" x="${columnIndex * 460}" y="${y}" `)
-        .replace(/\.(mark|track|signal|orbit|arrow)(?=[,{])/g, `.${scope} .$1`);
+        .replace(/\.(mark|signal|orbit)(?=[,{])/g, `.${scope} .$1`);
       y += cardHeight + gap;
       return nested;
     }).join('');
