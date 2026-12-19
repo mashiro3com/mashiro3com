@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="360" height="242" viewBox="0 0 360 242" role="img" aria-label="kawaiicodeeditor — Lightweight code editor">
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="264" viewBox="0 0 360 264" role="img" aria-label="kawaiicodeeditor — Lightweight code editor">
 <style>@media(prefers-reduced-motion:no-preference){
 @keyframes write-glyph{0%{stroke-dashoffset:1;stroke-opacity:1;fill-opacity:0}65%{stroke-dashoffset:0;stroke-opacity:1;fill-opacity:0}100%{stroke-dashoffset:0;stroke-opacity:0;fill-opacity:1}}
 @keyframes reveal-glyph{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}

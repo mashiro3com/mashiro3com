@@ -59,13 +59,14 @@ function card(t, project, mobile) {
   const [, name, description, stack, icon] = project;
   const index = projects.indexOf(project);
   const width = mobile ? 420 : 360;
+  const gap = mobile ? 16 : 38;
   const height = mobile ? 212 : [244, 184, 210, 172, 246, 208, 180, 260][index] + 42;
   const phase = -index * .31;
   const decoration = Array.from({ length: 12 }, (_, i) => {
     const barHeight = 8 + (i * 17 + index * 11) % 48;
     return `<rect class="signal" style="--phase:${phase - i * .08}s" x="${width - 103 + i * 6}" y="${(height - 104) / 2 - barHeight / 2}" width="3" height="${barHeight}" rx="1.5" fill="${t.accent}"/>`;
   }).join('');
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height + 16}" viewBox="0 0 ${width} ${height + 16}" role="img" aria-label="${name} — ${description}">
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height + gap}" viewBox="0 0 ${width} ${height + gap}" role="img" aria-label="${name} — ${description}">
 ${revealStyle}
 <style>@keyframes float{0%,100%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(-7px) rotate(5deg)}}@keyframes signal{0%,100%{transform:scaleY(.35);opacity:.35}50%{transform:scaleY(1.25);opacity:.9}}@keyframes orbit{to{transform:rotate(360deg)}}@keyframes border-run{to{stroke-dashoffset:-1}}.mark{transform-box:fill-box;transform-origin:center;animation:float 1.6s ease-in-out ${phase}s infinite}.signal{transform-box:fill-box;transform-origin:center;animation:signal 1.15s ease-in-out var(--phase) infinite}.orbit{animation:orbit 4s linear ${phase}s infinite}.bottom-track{animation:border-run 2.2s linear ${phase}s infinite}@media(prefers-reduced-motion:reduce){.mark,.signal,.orbit,.bottom-track{animation:none}.bottom-track{opacity:0}}</style>
 <rect x="1" y="1" width="${width - 2}" height="${height - 2}" rx="19" fill="${t.bg}" stroke="${t.line}"/>
