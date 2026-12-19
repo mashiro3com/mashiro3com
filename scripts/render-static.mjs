@@ -101,7 +101,7 @@ for (const [mode, theme] of Object.entries(themes)) {
     await writeFile(new URL(`hero-reveal-${suffix}`, assets), outlineSvg(header(theme, mobile)));
     await writeFile(new URL(`featured-heading-${suffix}`, assets), outlineSvg(featuredHeading(theme, mobile)));
     for (const project of projects) {
-      await writeFile(new URL(`${project[0]}-featured-${suffix}`, assets), outlineSvg(card(theme, project, mobile)));
+      await writeFile(new URL(`${project[0]}-featured-${mode}${mobile ? "-compact" : ""}.svg`, assets), outlineSvg(card(theme, project, mobile)));
     }
   }
 }
