@@ -58,8 +58,8 @@ ${bars}
 function card(t, project, mobile) {
   const [, name, description, stack, icon] = project;
   const index = projects.indexOf(project);
-  const width = mobile ? 320 : 440;
-  const height = [244, 184, 210, 172, 246, 208, 180, 260][index] - (mobile ? 10 : 0);
+  const width = mobile ? 420 : 440;
+  const height = mobile ? 170 : [244, 184, 210, 172, 246, 208, 180, 260][index];
   const phase = -index * .31;
   const decoration = Array.from({ length: 12 }, (_, i) => {
     const barHeight = 8 + (i * 17 + index * 11) % 48;
@@ -76,12 +76,37 @@ ${revealStyle}
 ${text(0, 10, icon, `class="mark" text-anchor="middle" font-family="Arial,sans-serif" font-size="29" font-weight="700" fill="${t.accent}"`)}
 </g>
 ${decoration}
-${text(19, height - 57, name, `font-size="${mobile ? 21 : 25}" font-weight="700" fill="${t.ink}" data-reveal="redraw" data-delay="0.06" data-step="0.035"`)}
-${text(19, height - 36, description, `font-size="${mobile ? 16 : 18}" fill="${t.muted}" data-reveal="type" data-delay="0.2" data-step="0.014"`)}
-${text(19, height - 15, stack, `font-size="${mobile ? 14 : 15}" font-weight="700" fill="${t.accent}"`)}
+${text(19, height - 57, name, `font-size="25" font-weight="700" fill="${t.ink}" data-reveal="redraw" data-delay="0.06" data-step="0.035"`)}
+${text(19, height - 36, description, `font-size="18" fill="${t.muted}" data-reveal="type" data-delay="0.2" data-step="0.014"`)}
+${text(19, height - 15, stack, `font-size="15" font-weight="700" fill="${t.accent}"`)}
 <path class="arrow" d="M${width - 40} 28h12v12m0-12-15 15" stroke="${t.accent}" stroke-width="2" fill="none"/>
 <rect class="track" x="2" y="2" width="${width - 4}" height="${height - 4}" rx="18" pathLength="1" stroke="${t.accent}" stroke-width="2" stroke-dasharray=".12 .88" stroke-linecap="round" fill="none" opacity=".65"/>
 </svg>`;
+}
+
+function projectGrid(theme, mobile) {
+  const width = mobile ? 420 : 900;
+  const gap = 12;
+  const columns = mobile ? [projects] : [
+    [projects[0], projects[3], projects[4], projects[6]],
+    [projects[1], projects[2], projects[5], projects[7]],
+  ];
+  let height = 0;
+  const markup = columns.map((column, columnIndex) => {
+    let y = 0;
+    const cards = column.map(project => {
+      const svg = card(theme, project, mobile);
+      const cardHeight = Number(svg.match(/height="(\d+)"/)[1]);
+      const scope = `card-${projects.indexOf(project)}`;
+      const nested = svg.replace('<svg ', `<svg class="${scope}" x="${columnIndex * 460}" y="${y}" `)
+        .replace(/\.(mark|track|signal|orbit|arrow)(?=[,{])/g, `.${scope} .$1`);
+      y += cardHeight + gap;
+      return nested;
+    }).join('');
+    height = Math.max(height, y - gap);
+    return cards;
+  }).join('');
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="Featured projects">${markup}</svg>`;
 }
 
 function featuredHeading(t, mobile) {
@@ -100,6 +125,7 @@ for (const [mode, theme] of Object.entries(themes)) {
     const suffix = `${mode}${mobile ? '-mobile' : ''}.svg`;
     await writeFile(new URL(`hero-reveal-${suffix}`, assets), outlineSvg(header(theme, mobile)));
     await writeFile(new URL(`featured-heading-${suffix}`, assets), outlineSvg(featuredHeading(theme, mobile)));
+    await writeFile(new URL(`featured-grid-${suffix}`, assets), outlineSvg(projectGrid(theme, mobile)));
     for (const project of projects) {
       await writeFile(new URL(`${project[0]}-featured-${suffix}`, assets), outlineSvg(card(theme, project, mobile)));
     }
