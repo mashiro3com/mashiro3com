@@ -38,7 +38,7 @@ function header(t, mobile) {
     : text(x, 156, 'Software, sound, games &amp; curious ideas.', `font-size="22" fill="${t.muted}" data-reveal="type" data-delay="1.18"`);
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="mashiro3 — Software, sound, games and curious ideas">
 ${revealStyle}
-<style>@keyframes orbit{to{transform:rotate(360deg)}}@keyframes pulse{50%{opacity:.55;transform:scale(.74)}}@keyframes ripple{0%{opacity:.7;transform:scale(.7)}100%{opacity:0;transform:scale(1.8)}}@keyframes wave{0%,100%{transform:scaleY(.35);opacity:.45}50%{transform:scaleY(1.25);opacity:1}}.orbit{animation:orbit 5.5s linear infinite}.orbit-secondary{animation:orbit 8s linear infinite reverse}.pulse{animation:pulse 1.8s ease-in-out infinite}.ripple{animation:ripple 2.2s ease-out infinite}.ripple-delayed{animation-delay:1.1s}.wave{transform-box:fill-box;transform-origin:center;animation:wave 1.35s ease-in-out var(--phase) infinite}@media(prefers-reduced-motion:reduce){.orbit,.orbit-secondary,.pulse,.ripple,.wave{animation:none}.ripple{opacity:0}}</style>
+<style>@keyframes orbit{to{transform:rotate(360deg)}}@keyframes pulse{50%{opacity:.55;transform:scale(.74)}}@keyframes ripple{0%{opacity:.7;transform:scale(.7)}100%{opacity:0;transform:scale(1.8)}}@keyframes wave{0%,100%{transform:scaleY(.35);opacity:.45}50%{transform:scaleY(1.25);opacity:1}}.orbit{animation:orbit 3.2s linear infinite}.orbit-secondary{animation:orbit 4.8s linear infinite reverse}.pulse{animation:pulse 1.2s ease-in-out infinite}.ripple{animation:ripple 1.5s ease-out infinite}.ripple-delayed{animation-delay:0.75s}.wave{transform-box:fill-box;transform-origin:center;animation:wave 0.85s ease-in-out var(--phase) infinite}@media(prefers-reduced-motion:reduce){.orbit,.orbit-secondary,.pulse,.ripple,.wave{animation:none}.ripple{opacity:0}}</style>
 <rect x="1" y="1" width="${width - 2}" height="${height - 2}" rx="24" fill="${t.bg}" stroke="${t.line}"/>
 <circle cx="${orbitX}" cy="${orbitY}" r="${mobile ? 68 : 111}" fill="${t.soft}" opacity=".55"/>
 <g transform="translate(${orbitX} ${orbitY}) scale(${orbitScale})">
@@ -57,19 +57,30 @@ ${bars}
 
 function card(t, project, mobile) {
   const [, name, description, stack, icon] = project;
-  const width = mobile ? 420 : 900;
-  const height = mobile ? 108 : 98;
+  const index = projects.indexOf(project);
+  const width = mobile ? 320 : 440;
+  const height = [244, 184, 210, 172, 246, 208, 180, 260][index] - (mobile ? 10 : 0);
+  const phase = -index * .31;
+  const decoration = Array.from({ length: 12 }, (_, i) => {
+    const barHeight = 8 + (i * 17 + index * 11) % 48;
+    return `<rect class="signal" style="--phase:${phase - i * .08}s" x="${width - 103 + i * 6}" y="${(height - 62) / 2 - barHeight / 2}" width="3" height="${barHeight}" rx="1.5" fill="${t.accent}"/>`;
+  }).join('');
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${name} — ${description}">
 ${revealStyle}
-<style>@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}@keyframes run{0%{stroke-dashoffset:0;opacity:.3}40%{opacity:.85}100%{stroke-dashoffset:-${width};opacity:.3}}@keyframes nudge{50%{transform:translate(2px,-2px)}}.mark{animation:float 2.2s ease-in-out infinite}.track{animation:run 3.8s linear infinite}.arrow{animation:nudge 2.2s ease-in-out infinite}@media(prefers-reduced-motion:reduce){.mark,.track,.arrow{animation:none}.track{opacity:0}}</style>
-<rect x="1" y="1" width="${width - 2}" height="${height - 2}" rx="15" fill="${t.card}" stroke="${t.line}"/>
-<rect x="16" y="18" width="60" height="60" rx="14" fill="${t.soft}"/>
-${text(46, 57, icon, `class="mark" text-anchor="middle" font-family="Arial,sans-serif" font-size="25" font-weight="700" fill="${t.accent}"`)}
-${text(90, 34, name, `font-size="${mobile ? 20 : 24}" font-weight="700" fill="${t.ink}" data-reveal="redraw" data-delay="0.06" data-step="0.045"`)}
-${text(90, 59, description, `font-size="${mobile ? 16 : 19}" fill="${t.muted}" data-reveal="type" data-delay="0.45" data-step="0.018"`)}
-${text(mobile ? 90 : 850, mobile ? 85 : 54, stack, `font-size="${mobile ? 13 : 16}" font-weight="700" ${mobile ? '' : 'text-anchor="end"'} fill="${t.accent}" data-reveal="type" data-delay="0.8" data-step="0.018"`)}
-<path class="arrow" d="M${width - 35} 22h12v12m0-12-15 15" stroke="${t.accent}" stroke-width="1.5" fill="none"/>
-<path class="track" d="M16 ${height - 7}H${width - 16}" stroke="${t.accent}" stroke-width="2" stroke-dasharray="64 ${width - 64}" stroke-linecap="round" fill="none"/>
+<style>@keyframes float{0%,100%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(-7px) rotate(5deg)}}@keyframes run{to{stroke-dashoffset:-1}}@keyframes signal{0%,100%{transform:scaleY(.35);opacity:.35}50%{transform:scaleY(1.25);opacity:.9}}@keyframes orbit{to{transform:rotate(360deg)}}@keyframes nudge{50%{transform:translate(3px,-3px)}}.mark{transform-box:fill-box;transform-origin:center;animation:float 1.6s ease-in-out ${phase}s infinite}.track{animation:run 2.2s linear ${phase}s infinite}.signal{transform-box:fill-box;transform-origin:center;animation:signal 1.15s ease-in-out var(--phase) infinite}.orbit{animation:orbit 4s linear ${phase}s infinite}.arrow{animation:nudge 1.4s ease-in-out ${phase}s infinite}@media(prefers-reduced-motion:reduce){.mark,.track,.signal,.orbit,.arrow{animation:none}}</style>
+<rect x="1" y="1" width="${width - 2}" height="${height - 2}" rx="19" fill="${t.card}" stroke="${t.line}"/>
+<rect x="16" y="16" width="${width - 32}" height="${height - 94}" rx="13" fill="${t.soft}" opacity=".55"/>
+<g transform="translate(${width / 2 - 32} ${(height - 62) / 2})">
+<circle r="32" fill="${t.card}"/>
+<g class="orbit"><circle r="39" fill="none" stroke="${t.accent}" stroke-dasharray="3 7" opacity=".65"/><circle cx="39" r="4" fill="${t.accent}"/></g>
+${text(0, 10, icon, `class="mark" text-anchor="middle" font-family="Arial,sans-serif" font-size="29" font-weight="700" fill="${t.accent}"`)}
+</g>
+${decoration}
+${text(19, height - 57, name, `font-size="${mobile ? 21 : 25}" font-weight="700" fill="${t.ink}" data-reveal="redraw" data-delay="0.06" data-step="0.035"`)}
+${text(19, height - 36, description, `font-size="${mobile ? 16 : 18}" fill="${t.muted}" data-reveal="type" data-delay="0.2" data-step="0.014"`)}
+${text(19, height - 15, stack, `font-size="${mobile ? 14 : 15}" font-weight="700" fill="${t.accent}"`)}
+<path class="arrow" d="M${width - 40} 28h12v12m0-12-15 15" stroke="${t.accent}" stroke-width="2" fill="none"/>
+<rect class="track" x="2" y="2" width="${width - 4}" height="${height - 4}" rx="18" pathLength="1" stroke="${t.accent}" stroke-width="2" stroke-dasharray=".12 .88" stroke-linecap="round" fill="none" opacity=".65"/>
 </svg>`;
 }
 

@@ -66,7 +66,7 @@ const palette = {
   dark: { bg: '#211b29', ink: '#f6e9f2', muted: '#c5afbe', accent: '#ffa2b7', line: '#4d394c', cell: ['#342a3e', '#6e3d59', '#a64f72', '#d97498', '#ffa2b7'] },
 };
 const languageColors = { Rust: '#dea584', TypeScript: '#3178c6', JavaScript: '#e5cd50', CSS: '#9476c8', Java: '#d98243', Python: '#4c86bc', HTML: '#e37958', Astro: '#b875df', Other: '#a39aa8' };
-const motionStyle = `${revealStyle}<style>@keyframes activity-wave{0%,100%{opacity:1}35%{opacity:.48}64%{opacity:1}}@keyframes scan{0%{transform:translateX(0);opacity:0}15%{opacity:.7}75%{opacity:.7}100%{transform:translateX(var(--travel));opacity:0}}.active{animation:activity-wave 4.4s ease-in-out var(--delay) infinite}.scan{animation:scan 4.4s ease-in-out infinite}@media(prefers-reduced-motion:reduce){.active,.scan{animation:none}.scan{opacity:0}}</style>`;
+const motionStyle = `${revealStyle}<style>@keyframes activity-wave{0%,100%{opacity:1}35%{opacity:.48}64%{opacity:1}}@keyframes scan{0%{transform:translateX(0);opacity:0}15%{opacity:.7}75%{opacity:.7}100%{transform:translateX(var(--travel));opacity:0}}.active{animation:activity-wave 2.4s ease-in-out var(--delay) infinite}.scan{animation:scan 2.4s ease-in-out infinite}@media(prefers-reduced-motion:reduce){.active,.scan{animation:none}.scan{opacity:0}}</style>`;
 
 function dashboard(theme) {
   const text = (x, y, label, extra = '') => `<text x="${x}" y="${y}" ${extra}>${escape(label)}</text>`;
