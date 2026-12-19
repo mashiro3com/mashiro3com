@@ -58,14 +58,14 @@ ${bars}
 function card(t, project, mobile) {
   const [, name, description, stack, icon] = project;
   const index = projects.indexOf(project);
-  const width = mobile ? 420 : 440;
+  const width = mobile ? 420 : 380;
   const height = mobile ? 212 : [244, 184, 210, 172, 246, 208, 180, 260][index] + 42;
   const phase = -index * .31;
   const decoration = Array.from({ length: 12 }, (_, i) => {
     const barHeight = 8 + (i * 17 + index * 11) % 48;
     return `<rect class="signal" style="--phase:${phase - i * .08}s" x="${width - 103 + i * 6}" y="${(height - 104) / 2 - barHeight / 2}" width="3" height="${barHeight}" rx="1.5" fill="${t.accent}"/>`;
   }).join('');
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${name} — ${description}">
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height + 16}" viewBox="0 0 ${width} ${height + 16}" role="img" aria-label="${name} — ${description}">
 ${revealStyle}
 <style>@keyframes float{0%,100%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(-7px) rotate(5deg)}}@keyframes signal{0%,100%{transform:scaleY(.35);opacity:.35}50%{transform:scaleY(1.25);opacity:.9}}@keyframes orbit{to{transform:rotate(360deg)}}.mark{transform-box:fill-box;transform-origin:center;animation:float 1.6s ease-in-out ${phase}s infinite}.signal{transform-box:fill-box;transform-origin:center;animation:signal 1.15s ease-in-out var(--phase) infinite}.orbit{animation:orbit 4s linear ${phase}s infinite}@media(prefers-reduced-motion:reduce){.mark,.signal,.orbit{animation:none}}</style>
 <rect x="1" y="1" width="${width - 2}" height="${height - 2}" rx="19" fill="${t.bg}"/>
@@ -79,32 +79,8 @@ ${decoration}
 ${text(24, height - 89, name, `font-size="25" font-weight="700" fill="${t.ink}" data-reveal="redraw" data-delay="0.06" data-step="0.035"`)}
 ${text(24, height - 57, description, `font-size="18" fill="${t.muted}" data-reveal="type" data-delay="0.2" data-step="0.014"`)}
 ${text(24, height - 28, stack, `font-size="15" font-weight="700" fill="${t.accent}"`)}
+<path d="M${width - 44} 28h12v12m0-12-15 15" stroke="${t.accent}" stroke-width="2" fill="none"/>
 </svg>`;
-}
-
-function projectGrid(theme, mobile) {
-  const width = mobile ? 420 : 900;
-  const gap = 18;
-  const columns = mobile ? [projects] : [
-    [projects[0], projects[3], projects[4], projects[6]],
-    [projects[1], projects[2], projects[5], projects[7]],
-  ];
-  let height = 0;
-  const markup = columns.map((column, columnIndex) => {
-    let y = 0;
-    const cards = column.map(project => {
-      const svg = card(theme, project, mobile);
-      const cardHeight = Number(svg.match(/height="(\d+)"/)[1]);
-      const scope = `card-${projects.indexOf(project)}`;
-      const nested = svg.replace('<svg ', `<svg class="${scope}" x="${columnIndex * 460}" y="${y}" `)
-        .replace(/\.(mark|signal|orbit)(?=[,{])/g, `.${scope} .$1`);
-      y += cardHeight + gap;
-      return nested;
-    }).join('');
-    height = Math.max(height, y - gap);
-    return cards;
-  }).join('');
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="Featured projects">${markup}</svg>`;
 }
 
 function featuredHeading(t, mobile) {
@@ -123,7 +99,6 @@ for (const [mode, theme] of Object.entries(themes)) {
     const suffix = `${mode}${mobile ? '-mobile' : ''}.svg`;
     await writeFile(new URL(`hero-reveal-${suffix}`, assets), outlineSvg(header(theme, mobile)));
     await writeFile(new URL(`featured-heading-${suffix}`, assets), outlineSvg(featuredHeading(theme, mobile)));
-    await writeFile(new URL(`featured-grid-${suffix}`, assets), outlineSvg(projectGrid(theme, mobile)));
     for (const project of projects) {
       await writeFile(new URL(`${project[0]}-featured-${suffix}`, assets), outlineSvg(card(theme, project, mobile)));
     }
