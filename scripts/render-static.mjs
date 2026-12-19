@@ -1,4 +1,4 @@
-import { writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { outlineSvg, revealStyle } from './line-seed.mjs';
 
 const assets = new URL('../assets/', import.meta.url);
@@ -55,12 +55,12 @@ ${bars}
 </svg>`;
 }
 
-function card(t, project, mobile) {
+function card(t, project, narrow) {
   const [, name, description, stack, icon] = project;
   const index = projects.indexOf(project);
-  const width = mobile ? 420 : 360;
-  const gap = mobile ? 16 : 38;
-  const height = mobile ? 212 : [244, 184, 210, 172, 246, 208, 180, 260][index] + 42;
+  const width = 360;
+  const gap = narrow ? 60 : 43;
+  const height = [244, 184, 210, 172, 246, 208, 180, 260][index] + 42;
   const phase = -index * .31;
   const decoration = Array.from({ length: 12 }, (_, i) => {
     const barHeight = 8 + (i * 17 + index * 11) % 48;
@@ -85,6 +85,53 @@ ${text(24, height - 28, stack, `font-size="15" font-weight="700" fill="${t.accen
 </svg>`;
 }
 
+function compactCard(t, project) {
+  const [, name, description, stack, icon] = project;
+  const phase = -projects.indexOf(project) * .31;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="360" height="106" viewBox="0 0 360 106" role="img" aria-label="${name} — ${description}">
+${revealStyle}
+<style>@keyframes float{50%{transform:translateY(-4px)}}@keyframes border-run{to{stroke-dashoffset:-1}}.mark{animation:float 1.6s ease-in-out ${phase}s infinite}.bottom-track{animation:border-run 2.2s linear ${phase}s infinite}@media(prefers-reduced-motion:reduce){.mark,.bottom-track{animation:none}.bottom-track{opacity:0}}</style>
+<rect x="1" y="1" width="358" height="92" rx="15" fill="${t.bg}" stroke="${t.line}"/>
+<rect x="289" y="22" width="50" height="50" rx="14" fill="${t.soft}"/>
+${text(314, 55, icon, `class="mark" text-anchor="middle" font-family="Arial,sans-serif" font-size="25" font-weight="700" fill="${t.accent}"`)}
+${text(18, 30, name, `font-size="21" font-weight="700" fill="${t.ink}" data-reveal="redraw" data-delay="0.06" data-step="0.035"`)}
+${text(18, 52, description, `font-size="15" fill="${t.muted}" data-reveal="type" data-delay="0.2" data-step="0.014"`)}
+${text(18, 73, stack, `font-size="13" font-weight="700" fill="${t.accent}"`)}
+<path class="bottom-track" d="M18 93H342" pathLength="1" stroke="${t.accent}" stroke-width="1.8" stroke-dasharray=".15 .85" stroke-linecap="round" fill="none" opacity=".85"/>
+</svg>`;
+}
+
+function featuredProjects() {
+  // GitHub adds 20px of padding to each floated image and strips the sizes attribute.
+  // Use intrinsic image densities for the measured profile content widths instead.
+  const breakpoints = [];
+  for (const { start, end, offset } of [
+    { start: 900, end: 1011, offset: 385 },
+    { start: 1012, end: 1294, offset: 449 },
+  ]) {
+    for (let viewport = start; viewport <= end; viewport += 8) {
+      breakpoints.push({ viewport, width: Math.floor((viewport - offset - 42) / 2) });
+    }
+  }
+  breakpoints.push({ viewport: 1295, width: 402 });
+  breakpoints.reverse();
+
+  const order = [0, 1, 2, 3, 5, 4, 7, 6];
+  const right = new Set([1, 2, 5, 7]);
+  const cards = order.map(index => {
+    const [slug, name] = projects[index];
+    const href = slug === 'm3amrs' ? 'https://m3amrs.mashiro3.com/' : `https://github.com/mashirovoc/${slug}`;
+    const sources = breakpoints.map(({ viewport, width }) => {
+      const suffix = width < 300 ? 'tile-narrow' : 'tile';
+      const density = (360 / width).toFixed(6);
+      const media = `(min-width: ${viewport}px)`;
+      return `<source media="${media} and (prefers-color-scheme: dark)" srcset="assets/${slug}-featured-dark-${suffix}.svg ${density}x"><source media="${media}" srcset="assets/${slug}-featured-light-${suffix}.svg ${density}x">`;
+    }).join('');
+    return `<a href="${href}"><picture>${sources}<source media="(prefers-color-scheme: dark)" srcset="assets/${slug}-featured-dark-row.svg 0.5x"><source srcset="assets/${slug}-featured-light-row.svg 0.5x"><img align="${right.has(index) ? 'right' : 'left'}" src="assets/${slug}-featured-light-row.svg" alt="${name}"></picture></a>`;
+  });
+  return `<!-- featured-projects -->\n<div>\n${cards.join('\n')}\n<br clear="all">\n</div>\n<!-- /featured-projects -->`;
+}
+
 function featuredHeading(t, mobile) {
   const width = mobile ? 420 : 900;
   const height = mobile ? 62 : 70;
@@ -101,8 +148,16 @@ for (const [mode, theme] of Object.entries(themes)) {
     const suffix = `${mode}${mobile ? '-mobile' : ''}.svg`;
     await writeFile(new URL(`hero-reveal-${suffix}`, assets), outlineSvg(header(theme, mobile)));
     await writeFile(new URL(`featured-heading-${suffix}`, assets), outlineSvg(featuredHeading(theme, mobile)));
-    for (const project of projects) {
-      await writeFile(new URL(`${project[0]}-featured-${mode}${mobile ? "-compact" : ""}.svg`, assets), outlineSvg(card(theme, project, mobile)));
-    }
+  }
+  for (const project of projects) {
+    await writeFile(new URL(`${project[0]}-featured-${mode}-tile.svg`, assets), outlineSvg(card(theme, project, false)));
+    await writeFile(new URL(`${project[0]}-featured-${mode}-tile-narrow.svg`, assets), outlineSvg(card(theme, project, true)));
+    await writeFile(new URL(`${project[0]}-featured-${mode}-row.svg`, assets), outlineSvg(compactCard(theme, project)));
   }
 }
+
+const readme = new URL('../README.md', import.meta.url);
+const content = await readFile(readme, 'utf8');
+const featuredSection = /<!-- featured-projects -->[\s\S]*?<!-- \/featured-projects -->/;
+if (!featuredSection.test(content)) throw new Error('Featured projects section not found in README.md');
+await writeFile(readme, content.replace(featuredSection, featuredProjects()));
