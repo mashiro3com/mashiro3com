@@ -129,7 +129,60 @@ function featuredProjects() {
     }).join('');
     return `<a href="${href}"><picture>${sources}<source media="(prefers-color-scheme: dark)" srcset="assets/${slug}-featured-dark-row-compact.svg 0.5x"><source srcset="assets/${slug}-featured-light-row-compact.svg 0.5x"><img align="${right.has(index) ? 'right' : 'left'}" src="assets/${slug}-featured-light-row-compact.svg" alt="${name}"></picture></a>`;
   });
-  return `<!-- featured-projects -->\n<div>\n${cards.join('\n')}\n<br clear="all">\n</div>\n<!-- /featured-projects -->`;
+  return `<!-- featured-projects -->\n${featureMarkup()}\n\n<div>\n${cards.join('\n')}\n<br clear="all">\n</div>\n<!-- /featured-projects -->`;
+}
+
+// m3-mmd-engine: masonry の 2 列ぶんの幅を使う、特別なカード。ステージのビームが、このカードの主役。
+const feature = { slug: 'm3-mmd-engine', href: 'https://m3mmd.mashiro3.com/', name: 'm3-mmd-engine', description: 'WebGPU-native MMD engine for the web.', install: 'bun add m3-mmd-engine', stack: 'TypeScript / WebGPU / Jolt', tags: ['PMX / VMD', 'Web Component', 'MIT'] };
+
+function featureCard(t, mobile, dark) {
+  const width = mobile ? 420 : 900;
+  const height = mobile ? 450 : 292;
+  const x = mobile ? 24 : 44;
+  const lavender = dark ? '#b9a2ff' : '#8f7cff';
+  const cyan = dark ? '#7fe3ff' : '#3aa6c4';
+  // ビーム(上の一点から広がる台形)。3 本が別の向きで、ゆっくり首を振る
+  const sceneX = mobile ? 210 : 752;
+  const sceneY = mobile ? 26 : 32;
+  const reach = mobile ? 118 : 212;
+  const beam = (fill, spread, base, delay, rot) => `<g transform="rotate(${base})"><g class="beam" style="--rot:${rot}deg;animation-delay:${delay}s"><polygon points="-5,0 5,0 ${spread},${reach} ${-spread},${reach}" fill="${fill}"/></g></g>`;
+  const scene = `<g transform="translate(${sceneX} ${sceneY})">
+${beam(t.accent, 44, -17, 0, 5)}${beam(cyan, 40, 17, -2.4, 5)}${beam(lavender, 46, 0, -4.1, 6)}
+<ellipse cx="0" cy="${reach + 12}" rx="${mobile ? 92 : 116}" ry="${mobile ? 14 : 17}" fill="${t.accent}" opacity=".32"/>
+<ellipse cx="0" cy="${reach + 12}" rx="${mobile ? 58 : 72}" ry="${mobile ? 8 : 10}" fill="${t.card}" opacity=".75"/>
+<g class="dancer" fill="${t.ink}"><circle cx="0" cy="${reach - 86}" r="11"/><path d="M0 ${reach - 70}c-17 0-26 16-26 42h52c0-26-9-42-26-42z"/><path d="M-10 ${reach - 30}h6l-2 34h-10zM4 ${reach - 30}h6l6 34h-10z" opacity=".9"/></g>
+</g>`;
+  const reveal = (txt, ax, ay, size, bold, fill, extra) => text(ax, ay, txt, `font-size="${size}" ${bold ? 'font-weight="700" ' : ''}fill="${fill}" ${extra}`);
+  const panelX = mobile ? 14 : 604;
+  const chipW = mobile ? 280 : 290;
+  const chipY = mobile ? 338 : 190;
+  const labels = ['TypeScript', 'WebGPU', 'Web Component', 'MIT'];
+  const widths = mobile ? [88, 70, 118, 46] : [96, 76, 128, 48];
+  let cursor = x;
+  const tagRow = labels.map((tag, i) => {
+    const ox = cursor;
+    cursor += widths[i] + 8;
+    return `<rect x="${ox}" y="${mobile ? 398 : 244}" width="${widths[i]}" height="28" rx="14" fill="none" stroke="${t.line}"/>` + text(ox + widths[i] / 2, mobile ? 417 : 263, tag, `text-anchor="middle" font-size="12" font-weight="700" fill="${t.muted}"`);
+  }).join('');
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${feature.name} — ${feature.description}">
+${revealStyle}
+<style>@keyframes sway{from{transform:rotate(calc(var(--rot) * -1))}to{transform:rotate(var(--rot))}}@keyframes border-run{to{stroke-dashoffset:-1}}@keyframes bob{50%{transform:translateY(-3px)}}.beam{transform-box:view-box;transform-origin:0 0;animation:sway 5.6s ease-in-out infinite alternate;opacity:.48}.dancer{animation:bob 1.1s ease-in-out infinite}.bottom-track{animation:border-run 2.6s linear infinite}@media(prefers-reduced-motion:reduce){.beam,.dancer,.bottom-track{animation:none}.bottom-track{opacity:0}}</style>
+<rect x="1" y="1" width="${width - 2}" height="${height - 2}" rx="24" fill="${t.bg}" stroke="${t.line}"/>
+<rect x="${panelX}" y="14" width="${width - panelX - 14}" height="${mobile ? 170 : height - 28}" rx="18" fill="${t.soft}" opacity=".5"/>
+${scene}
+${reveal('FEATURED PROJECT', x, mobile ? 222 : 58, mobile ? 12 : 14, true, t.accent, `letter-spacing="${mobile ? .8 : 2}" data-reveal="type" data-delay="0.1" data-step="0.024"`)}
+${reveal(feature.name, x, mobile ? 278 : 118, mobile ? 36 : 50, true, t.ink, 'data-reveal="draw" data-delay="0.2" data-step="0.07"')}
+${reveal(feature.description, x, mobile ? 314 : 162, mobile ? 17 : 22, false, t.muted, 'data-reveal="type" data-delay="1.2" data-step="0.016"')}
+<rect x="${x}" y="${chipY}" width="${chipW}" height="${mobile ? 46 : 42}" rx="12" fill="${t.card}" stroke="${t.line}"/>
+${text(x + 16, chipY + (mobile ? 30 : 27), '$ ' + feature.install, `font-size="17" font-weight="700" fill="${t.accent}"`)}
+${tagRow}
+<path d="M${width - 46} 32h13v13m0-13-16 16" stroke="${t.accent}" stroke-width="2" fill="none"/>
+<path class="bottom-track" d="M24 ${height - 1}H${width - 24}" pathLength="1" stroke="${t.accent}" stroke-width="2" stroke-dasharray=".15 .85" stroke-linecap="round" fill="none" opacity=".85"/>
+</svg>`;
+}
+
+function featureMarkup() {
+  return `<a href="${feature.href}"><picture><source media="(min-width: 768px) and (prefers-color-scheme: dark)" srcset="assets/m3-mmd-engine-feature-dark.svg"><source media="(min-width: 768px)" srcset="assets/m3-mmd-engine-feature-light.svg"><source media="(prefers-color-scheme: dark)" srcset="assets/m3-mmd-engine-feature-dark-mobile.svg"><img src="assets/m3-mmd-engine-feature-light-mobile.svg" width="100%" alt="${feature.name} — ${feature.description}"></picture></a>`;
 }
 
 function featuredHeading(t, mobile) {
@@ -148,6 +201,9 @@ for (const [mode, theme] of Object.entries(themes)) {
     const suffix = `${mode}${mobile ? '-mobile' : ''}.svg`;
     await writeFile(new URL(`hero-reveal-${suffix}`, assets), outlineSvg(header(theme, mobile)));
     await writeFile(new URL(`featured-heading-${suffix}`, assets), outlineSvg(featuredHeading(theme, mobile)));
+  }
+  for (const mobile of [false, true]) {
+    await writeFile(new URL(`m3-mmd-engine-feature-${mode}${mobile ? '-mobile' : ''}.svg`, assets), outlineSvg(featureCard(theme, mobile, mode === 'dark')));
   }
   for (const project of projects) {
     await writeFile(new URL(`${project[0]}-featured-${mode}-tile-tight.svg`, assets), outlineSvg(card(theme, project, false)));
