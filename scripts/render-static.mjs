@@ -120,7 +120,7 @@ function featuredProjects() {
   const right = new Set([1, 2, 5, 7]);
   const cards = order.map(index => {
     const [slug, name] = projects[index];
-    const href = slug === 'm3amrs' ? 'https://m3amrs.mashiro3.com/' : `https://github.com/mashirovoc/${slug}`;
+    const href = slug === 'm3amrs' ? 'https://github.com/mashirovoc/m3AMRS' : `https://github.com/mashirovoc/${slug}`;
     const sources = breakpoints.map(({ viewport, width }) => {
       const suffix = width < 300 ? 'tile-tight-narrow' : 'tile-tight';
       const density = (Math.ceil(360 / width * 1e6) / 1e6).toFixed(6);
