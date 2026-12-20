@@ -1,4 +1,5 @@
 import { readFile, writeFile } from 'node:fs/promises';
+import { readFileSync } from 'node:fs';
 import { outlineSvg, revealStyle } from './line-seed.mjs';
 
 const assets = new URL('../assets/', import.meta.url);
@@ -135,6 +136,8 @@ function featuredProjects() {
 // m3-mmd-engine: masonry の 2 列ぶんの幅を使う、特別なカード。ステージのビームが、このカードの主役。
 const feature = { slug: 'm3-mmd-engine', href: 'https://m3mmd.mashiro3.com/', name: 'm3-mmd-engine', description: 'WebGPU-native MMD engine for the web.', install: 'bun add m3-mmd-engine', stack: 'TypeScript / WebGPU / Jolt', tags: ['PMX / VMD', 'Web Component', 'MIT'] };
 
+const dataUri = name => `data:image/jpeg;base64,${readFileSync(new URL(`../assets/${name}`, import.meta.url)).toString('base64')}`;
+
 function featureCard(t, mobile, dark) {
   const width = mobile ? 420 : 900;
   const height = mobile ? 450 : 292;
@@ -146,14 +149,15 @@ function featureCard(t, mobile, dark) {
   const sceneY = mobile ? 26 : 32;
   const reach = mobile ? 118 : 212;
   const beam = (fill, spread, base, delay, rot) => `<g transform="rotate(${base})"><g class="beam" style="--rot:${rot}deg;animation-delay:${delay}s"><polygon points="-5,0 5,0 ${spread},${reach} ${-spread},${reach}" fill="${fill}"/></g></g>`;
-  const scene = `<g transform="translate(${sceneX} ${sceneY})">
-${beam(t.accent, 44, -17, 0, 5)}${beam(cyan, 40, 17, -2.4, 5)}${beam(lavender, 46, 0, -4.1, 6)}
-<ellipse cx="0" cy="${reach + 12}" rx="${mobile ? 92 : 116}" ry="${mobile ? 14 : 17}" fill="${t.accent}" opacity=".32"/>
-<ellipse cx="0" cy="${reach + 12}" rx="${mobile ? 58 : 72}" ry="${mobile ? 8 : 10}" fill="${t.card}" opacity=".75"/>
-<g class="dancer" fill="${t.ink}"><circle cx="0" cy="${reach - 86}" r="11"/><path d="M0 ${reach - 70}c-17 0-26 16-26 42h52c0-26-9-42-26-42z"/><path d="M-10 ${reach - 30}h6l-2 34h-10zM4 ${reach - 30}h6l6 34h-10z" opacity=".9"/></g>
-</g>`;
+  const panelW = mobile ? width - 28 : width - 604 - 14;
+  const panelH = mobile ? 170 : 264;
+  const panelPos = mobile ? [14, 14] : [604, 14];
+  const photo = dataUri(mobile ? 'm3-mmd-engine-card-mobile.jpg' : 'm3-mmd-engine-card.jpg');
+  const scene = `<clipPath id="photo"><rect x="${panelPos[0]}" y="${panelPos[1]}" width="${panelW}" height="${panelH}" rx="18"/></clipPath>
+<image href="${photo}" x="${panelPos[0]}" y="${panelPos[1]}" width="${panelW}" height="${panelH}" preserveAspectRatio="xMidYMid slice" clip-path="url(#photo)"/>
+<rect x="${panelPos[0] + .5}" y="${panelPos[1] + .5}" width="${panelW - 1}" height="${panelH - 1}" rx="18" fill="none" stroke="${t.line}"/>
+<circle class="spark" cx="${panelPos[0] + panelW - 30}" cy="${panelPos[1] + 30}" r="16" fill="${t.bg}" opacity=".78"/>`;
   const reveal = (txt, ax, ay, size, bold, fill, extra) => text(ax, ay, txt, `font-size="${size}" ${bold ? 'font-weight="700" ' : ''}fill="${fill}" ${extra}`);
-  const panelX = mobile ? 14 : 604;
   const chipW = mobile ? 280 : 290;
   const chipY = mobile ? 338 : 190;
   const labels = ['TypeScript', 'WebGPU', 'Web Component', 'MIT'];
@@ -162,21 +166,20 @@ ${beam(t.accent, 44, -17, 0, 5)}${beam(cyan, 40, 17, -2.4, 5)}${beam(lavender, 4
   const tagRow = labels.map((tag, i) => {
     const ox = cursor;
     cursor += widths[i] + 8;
-    return `<rect x="${ox}" y="${mobile ? 398 : 244}" width="${widths[i]}" height="28" rx="14" fill="none" stroke="${t.line}"/>` + text(ox + widths[i] / 2, mobile ? 417 : 263, tag, `text-anchor="middle" font-size="12" font-weight="700" fill="${t.muted}"`);
+    return `<rect x="${ox}" y="${mobile ? 398 : 244}" width="${widths[i]}" height="28" rx="14" fill="none" stroke="${t.line}"/>` + text(ox + widths[i] / 2, mobile ? 417 : 263, tag, `text-anchor="middle" font-size="12" font-weight="700" fill="${t.muted}" data-reveal="type" data-delay="${(2.4 + i * 0.25).toFixed(2)}" data-step="0.02"`);
   }).join('');
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${feature.name} — ${feature.description}">
 ${revealStyle}
 <style>@keyframes sway{from{transform:rotate(calc(var(--rot) * -1))}to{transform:rotate(var(--rot))}}@keyframes border-run{to{stroke-dashoffset:-1}}@keyframes bob{50%{transform:translateY(-3px)}}.beam{transform-box:view-box;transform-origin:0 0;animation:sway 5.6s ease-in-out infinite alternate;opacity:.48}.dancer{animation:bob 1.1s ease-in-out infinite}.bottom-track{animation:border-run 2.6s linear infinite}@media(prefers-reduced-motion:reduce){.beam,.dancer,.bottom-track{animation:none}.bottom-track{opacity:0}}</style>
 <rect x="1" y="1" width="${width - 2}" height="${height - 2}" rx="24" fill="${t.bg}" stroke="${t.line}"/>
-<rect x="${panelX}" y="14" width="${width - panelX - 14}" height="${mobile ? 170 : height - 28}" rx="18" fill="${t.soft}" opacity=".5"/>
 ${scene}
 ${reveal('FEATURED PROJECT', x, mobile ? 222 : 58, mobile ? 12 : 14, true, t.accent, `letter-spacing="${mobile ? .8 : 2}" data-reveal="type" data-delay="0.1" data-step="0.024"`)}
-${reveal(feature.name, x, mobile ? 278 : 118, mobile ? 36 : 50, true, t.ink, 'data-reveal="draw" data-delay="0.2" data-step="0.07"')}
+${reveal(feature.name, x, mobile ? 278 : 118, mobile ? 36 : 50, true, t.ink, 'data-reveal="redraw" data-delay="0.2" data-step="0.05"')}
 ${reveal(feature.description, x, mobile ? 314 : 162, mobile ? 17 : 22, false, t.muted, 'data-reveal="type" data-delay="1.2" data-step="0.016"')}
 <rect x="${x}" y="${chipY}" width="${chipW}" height="${mobile ? 46 : 42}" rx="12" fill="${t.card}" stroke="${t.line}"/>
-${text(x + 16, chipY + (mobile ? 30 : 27), '$ ' + feature.install, `font-size="17" font-weight="700" fill="${t.accent}"`)}
+${text(x + 16, chipY + (mobile ? 30 : 27), '$ ' + feature.install, `font-size="17" font-weight="700" fill="${t.accent}" data-reveal="type" data-delay="1.8" data-step="0.03"`)}
 ${tagRow}
-<path d="M${width - 46} 32h13v13m0-13-16 16" stroke="${t.accent}" stroke-width="2" fill="none"/>
+<path d="M${panelPos[0] + panelW - 38} ${panelPos[1] + 22}h12v12m0-12-15 15" stroke="${t.accent}" stroke-width="2" fill="none"/>
 <path class="bottom-track" d="M24 ${height - 1}H${width - 24}" pathLength="1" stroke="${t.accent}" stroke-width="2" stroke-dasharray=".15 .85" stroke-linecap="round" fill="none" opacity=".85"/>
 </svg>`;
 }
