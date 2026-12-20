@@ -2,7 +2,7 @@ import { writeFile, mkdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { outlineSvg, revealStyle } from './line-seed.mjs';
 
-const owner = 'mashirovoc';
+const owner = 'mashiro3com';
 const token = process.env.GITHUB_TOKEN;
 const assets = fileURLToPath(new URL('../assets/', import.meta.url));
 const end = new Date();
@@ -109,7 +109,7 @@ ${text(34, 32, 'GITHUB ACTIVITY', `font-size="13" font-weight="700" letter-spaci
 ${text(866, 32, `Updated ${dateKey(end)} UTC`, `font-size="11" fill="${theme.muted}" text-anchor="end"`)}
 ${statMarkup}${months}${cells}
 ${text(34, 174, 'Mon', `font-size="9" fill="${theme.muted}"`)}${text(34, 204, 'Wed', `font-size="9" fill="${theme.muted}"`)}${text(34, 234, 'Fri', `font-size="9" fill="${theme.muted}"`)}
-${text(34, 274, 'Public default-branch commits by mashirovoc', `font-size="11" fill="${theme.muted}"`)}
+${text(34, 274, 'Public default-branch commits by mashiro3com', `font-size="11" fill="${theme.muted}"`)}
 ${text(759, 274, 'Less', `font-size="10" fill="${theme.muted}"`)}${theme.cell.map((color, i) => `<rect x="${790 + i * 12}" y="265" width="9" height="9" rx="2" fill="${color}"/>`).join('')}${text(852, 274, 'More', `font-size="10" fill="${theme.muted}"`)}
 ${text(34, 305, 'LANGUAGES', `font-size="12" font-weight="700" letter-spacing="2" fill="${theme.accent}"`)}${text(866, 305, 'Share of public repository code bytes', `font-size="11" text-anchor="end" fill="${theme.muted}"`)}
 <defs><linearGradient id="shine"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".65"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><clipPath id="bar"><rect x="34" y="317" width="832" height="11" rx="5"/></clipPath><g clip-path="url(#bar)">${bar}<rect class="scan" style="--travel:972px" x="-100" y="317" width="120" height="11" fill="url(#shine)"/></g>${legend}
